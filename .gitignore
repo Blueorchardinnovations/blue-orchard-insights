@@ -10,3 +10,13 @@ build
 .DS_Store
 *.p8
 client_secret*.json
+# Prisma / DB
+*.db
+*.db-shm
+*.db-wal
+
+# uploads
+backend/uploads/
+
+# logs
+*.log
