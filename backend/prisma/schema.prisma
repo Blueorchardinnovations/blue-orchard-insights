@@ -1,0 +1,171 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Better Auth tables
+model User {
+  id                   String    @id
+  name                 String
+  email                String    @unique
+  emailVerified        Boolean   @default(false)
+  image                String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  sessions             Session[]
+  accounts             Account[]
+  appSessions           AppSession[]
+  attachmentAssessments AttachmentAssessment[]
+  prospects             Prospect[]
+
+  // Subscription / trial fields
+  trialStartedAt       DateTime?
+  subscriptionStatus   String    @default("trial") // "trial" | "active" | "expired_trial" | "expired_subscription"
+  subscriptionId       String?
+  planType             String?   // "monthly" | "annual"
+  currentPeriodEnd     DateTime?
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+// Prospect profiles (people being observed in sessions)
+model Prospect {
+  id          String      @id @default(uuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  nickname    String?
+  notes       String?
+  isHidden    Boolean     @default(false)
+  assessments ProspectAssessment[]
+  sessions    AppSession[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model ProspectAssessment {
+  id                      String    @id @default(uuid())
+  prospectId              String
+  prospect                Prospect  @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+  status                  String    @default("PENDING") // PENDING | ANALYZING | DONE | ERROR
+  attachmentStyle         String?   // secure | anxious | avoidant | disorganized
+  certaintyPct            Int?      // 0-100
+  analysisJson            String?   // full AI JSON
+  unansweredJson          String?   // JSON array of questions that still need answering
+  attachmentAssessmentId  String?   // ID of the user's AttachmentAssessment that was active at analysis time
+  userAttachmentStyle     String?   // Snapshot of user's style at analysis time ("secure"|"anxious"|"avoidant"|"disorganized")
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+}
+
+// BlueOrchard app tables
+model AttachmentAssessment {
+  id               String       @id @default(uuid())
+  userId           String
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title            String       @default("Attachment Style Assessment")
+  relationshipType String?      // "romantic_partner" | "family" | "friendship" | "coworker"
+  status           String       @default("CREATED") // CREATED | RECORDING | UPLOADED | TRANSCRIBING | TRANSCRIBED | ANALYZING | ANALYZED | ERROR
+  audioUrl         String?
+  transcriptText   String?
+  analysisJson     String?      // The full AI analysis JSON
+  attachmentStyle  String?      // "secure" | "anxious" | "avoidant" | "disorganized"
+  isShared         Boolean      @default(false)  // User can share their result publicly
+  appSessions      AppSession[]
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+}
+
+model AppSession {
+  id                      String                @id @default(uuid())
+  userId                  String
+  user                    User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prospectId              String?
+  prospect                Prospect?             @relation(fields: [prospectId], references: [id], onDelete: SetNull)
+  title                   String
+  sessionType             String                @default("recorded_consent") // recorded_consent | personal_notes
+  sessionDate             DateTime
+  consentConfirmed        Boolean               @default(false)
+  attachmentAssessmentId  String?
+  attachmentAssessment    AttachmentAssessment? @relation(fields: [attachmentAssessmentId], references: [id], onDelete: SetNull)
+  audioUrl                String?
+  status                  String                @default("CREATED")
+  createdAt               DateTime              @default(now())
+  updatedAt               DateTime              @updatedAt
+  transcript              Transcript?
+  suggestions             Suggestion?
+  debrief                 Debrief?
+}
+
+model Transcript {
+  id             String     @id @default(uuid())
+  sessionId      String     @unique
+  session        AppSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  transcriptText String
+  createdAt      DateTime   @default(now())
+}
+
+model Suggestion {
+  id              String     @id @default(uuid())
+  sessionId       String     @unique
+  session         AppSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  suggestionsJson String
+  createdAt       DateTime   @default(now())
+}
+
+model Debrief {
+  id          String     @id @default(uuid())
+  sessionId   String     @unique
+  session     AppSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  debriefJson String
+  createdAt   DateTime   @default(now())
+}
+
+model AppEvent {
+  id        String   @id @default(cuid())
+  userId    String?
+  event     String
+  data      String?
+  screen    String?
+  createdAt DateTime @default(now())
+}

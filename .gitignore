@@ -1,0 +1,12 @@
+node_modules
+.expo
+.env
+.env.*
+ios/Pods
+android/build
+dist
+build
+*.log
+.DS_Store
+*.p8
+client_secret*.json

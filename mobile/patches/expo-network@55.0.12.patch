@@ -1,0 +1,14 @@
+diff --git a/build/Network.js b/build/Network.js
+index 3a86a7f..e4e061f 100644
+--- a/build/Network.js
++++ b/build/Network.js
+@@ -85,6 +85,9 @@ export async function isAirplaneModeEnabledAsync() {
+  * @returns A subscription object with a remove function to unregister the listener.
+  */
+ export function addNetworkStateListener(listener) {
++    if (typeof ExpoNetwork.addListener !== 'function') {
++        return { remove: () => {} };
++    }
+     return ExpoNetwork.addListener(onNetworkStateEventName, listener);
+ }
+ // @needsAudit

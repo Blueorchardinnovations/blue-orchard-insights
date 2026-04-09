@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "BlueOrchard",
+    "slug": "blueorchard",
+    "scheme": "blueorchardinsights",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.vibecode.blueorchard.n8neaz",
+      "buildNumber": "59",
+      "infoPlist": {
+        "CFBundleDisplayName": "Blue Orchard Insights",
+        "NSMicrophoneUsageDescription": "BlueOrchard uses the microphone to record audio tracks that the app attaches to your creations."
+      }
+    },
+    "android": {
+      "edgeToEdgeEnabled": true,
+      "package": "com.vibecode.blueorchard.n8neaz"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-av",
+      "expo-web-browser",
+      "expo-secure-store",
+      "expo-document-picker",
+      "expo-splash-screen"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "icon": "./icon.png"
+  }
+}
